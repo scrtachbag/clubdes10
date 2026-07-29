@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Club des 10 — les tables de multiplication</title>
+<meta name="theme-color" content="#232A5C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet" media="all" onerror="this.remove()">
+<style>
+/* ---------- Design tokens ---------- */
+:root{
+  --papier:#F2F5FC;
+  --seyes:#CBD9F0;
+  --seyes-fort:#A9C1E6;
+  --encre:#232A5C;
+  --encre-doux:#5C6699;
+  --jaune:#FFDD57;
+  --menthe:#5FD6A8;
+  --framboise:#E5386D;
+  --lavande:#8F7BE8;
+  --blanc:#FFFFFF;
+  --ombre:0 2px 0 rgba(35,42,92,.18), 0 10px 24px -14px rgba(35,42,92,.5);
+  --r:18px;
+  --f-display:"Fredoka", ui-rounded, "Trebuchet MS", sans-serif;
+  --f-texte:"Lexend", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--f-texte);
+  color:var(--encre);
+  background-color:var(--papier);
+  background-image:
+    linear-gradient(var(--seyes) 1px, transparent 1px),
+    linear-gradient(90deg, var(--seyes) 1px, transparent 1px);
+  background-size:22px 22px;
+  -webkit-tap-highlight-color:transparent;
+  padding:0 0 40px;
+}
+.app{max-width:520px;margin:0 auto;padding:14px 14px 0}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
+button{font-family:var(--f-texte);cursor:pointer;border:none;background:none;color:inherit}
+:focus-visible{outline:3px solid var(--lavande);outline-offset:2px;border-radius:6px}
+
+/* ---------- En-tête ---------- */
+.bandeau{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{font-family:var(--f-display);font-size:19px;font-weight:700;letter-spacing:-.3px}
+.logo span{color:var(--framboise)}
+.jauge{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--blanc);
+  border:2px solid var(--encre);border-radius:999px;padding:4px 11px 4px 8px;box-shadow:var(--ombre);font-size:13px;font-weight:600}
+.jauge b{font-family:var(--f-display);font-size:15px}
+
+/* ---------- Cartes / blocs ---------- */
+.bloc{background:var(--blanc);border:2px solid var(--encre);border-radius:var(--r);
+  padding:16px;margin-bottom:14px;box-shadow:var(--ombre)}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--encre-doux);margin-bottom:6px}
+.btn{display:block;width:100%;text-align:center;background:var(--encre);color:#fff;border-radius:14px;
+  padding:15px;font-size:17px;font-weight:600;font-family:var(--f-display);transition:transform .08s}
+.btn:active{transform:translateY(2px)}
+.btn.jaune{background:var(--jaune);color:var(--encre)}
+.btn.menthe{background:var(--menthe);color:var(--encre)}
+.btn.fantome{background:transparent;color:var(--encre);border:2px dashed var(--seyes-fort);font-weight:600}
+.rangee{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.petit{font-size:13.5px;line-height:1.5;color:var(--encre-doux)}
+.nav{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.nav button{flex:1;min-width:78px;background:var(--blanc);border:2px solid var(--encre);border-radius:12px;
+  padding:9px 4px;font-size:12.5px;font-weight:600;box-shadow:0 2px 0 rgba(35,42,92,.18)}
+.nav button.on{background:var(--encre);color:#fff}
+.ecran{display:none}
+.ecran.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Hero découverte ---------- */
+.compteur{font-family:var(--f-display);font-size:74px;line-height:.9;font-weight:700;text-align:center;color:var(--encre)}
+.compteur.flash{animation:bam .4s ease}
+@keyframes bam{0%{transform:scale(1.35);color:var(--framboise)}100%{transform:scale(1)}}
+.grille{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:14px 0}
+.case{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:600;background:#EEF2FA;border-radius:4px;color:var(--encre-doux);
+  transition:background .35s, color .35s, transform .35s}
+.case.off{background:transparent;color:#C4CDE4}
+.case.off::after{content:"";position:absolute;inset:44% 6% auto;height:3px;border-radius:2px;
+  background:var(--menthe);transform:scaleX(1);transform-origin:left;animation:trait .3s ease}
+@keyframes trait{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.case.club{background:var(--jaune);color:var(--encre);font-weight:700;transform:scale(1.08);box-shadow:0 0 0 2px var(--encre)}
+.etapes{font-size:13.5px;line-height:1.55;min-height:66px}
+
+/* ---------- Question ---------- */
+.question{font-family:var(--f-display);font-size:52px;text-align:center;font-weight:600;letter-spacing:1px;margin:6px 0 2px}
+.reponse{font-family:var(--f-display);font-size:44px;text-align:center;height:62px;line-height:62px;
+  border-bottom:4px solid var(--seyes-fort);width:150px;margin:6px auto 12px;border-radius:3px;transition:background .2s,border-color .2s}
+.reponse.juste{border-color:var(--menthe);background:#E6FAF1}
+.reponse.presque{border-color:var(--framboise);background:#FDECF2}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pave button{background:var(--blanc);border:2px solid var(--encre);border-radius:14px;padding:16px 0;
+  font-family:var(--f-display);font-size:24px;font-weight:600;box-shadow:0 3px 0 rgba(35,42,92,.2)}
+.pave button:active{transform:translateY(3px);box-shadow:none}
+.pave .ok{background:var(--menthe)}
+.pave .eff{background:#EDF1F9}
+.barre{height:8px;background:#E3E9F6;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.barre i{display:block;height:100%;background:var(--lavande);border-radius:99px;transition:width .3s}
+.retour{background:transparent;color:var(--encre-doux);font-size:13px;text-decoration:underline;padding:8px 0}
+
+/* ---------- Aide ---------- */
+.aide{border:2px dashed var(--lavande);border-radius:14px;padding:13px;margin-top:12px;background:#F7F5FF;font-size:14.5px;line-height:1.55}
+.aide h3{font-size:15px;margin-bottom:6px}
+.astuce{background:var(--jaune);border-radius:10px;padding:10px 12px;margin-top:8px;font-weight:600;font-size:14.5px;line-height:1.45;color:var(--encre)}
+.points{display:grid;gap:3px;justify-content:center;margin:10px auto}
+.pt{width:9px;height:9px;border-radius:50%;background:var(--lavande)}
+.pt.b{background:var(--framboise)}
+.calc{font-family:var(--f-display);font-size:19px;text-align:center;margin-top:8px}
+
+/* ---------- Mur des cartes ---------- */
+.mur{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.mini{aspect-ratio:1;border-radius:9px;background:#E9EEF8;border:2px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;line-height:1.1}
+.mini.n1{background:#FDE2E9}.mini.n2{background:#FDEFC7}.mini.n3{background:#E4F0D9}
+.mini.n4{background:#CFF0E1}.mini.n5{background:var(--menthe);border-color:var(--encre)}
+.mini small{font-size:8.5px;opacity:.65;font-weight:400}
+.legende{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-top:10px;color:var(--encre-doux)}
+.legende i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.trophee{display:flex;align-items:center;gap:12px;background:var(--jaune);border:2px solid var(--encre);
+  border-radius:14px;padding:12px;margin-bottom:12px}
+.trophee .em{font-size:30px}
+ul.liste{padding-left:18px;font-size:14px;line-height:1.6;margin:8px 0}
+ul.liste li{margin-bottom:5px}
+.chrono-num{font-family:var(--f-display);font-size:40px;text-align:center}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--encre-doux);margin-top:10px;justify-content:center}
+/* Mode flash : le calcul s'efface pour couper la route du comptage */
+.question.cache{color:transparent;position:relative}
+.question.cache::after{content:"⚡";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--seyes-fort);font-size:34px}
+.oeil{display:block;margin:0 auto 8px;font-size:12.5px;color:var(--encre-doux);text-decoration:underline}
+.pastille{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;margin:0 6px 4px 0}
+.pastille.e{background:var(--menthe)}
+.pastille.c{background:#FDEFC7}
+select.reglage{font-family:var(--f-texte);font-size:14px;padding:9px;border:2px solid var(--encre);border-radius:10px;background:var(--blanc);width:100%;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="bandeau">
+    <div class="logo">Le Club des <span>10</span></div>
+    <div class="jauge" id="jauge" hidden><span>🃏</span><b id="jaugeTxt">0/36</b></div>
+  </div>
+
+  <!-- ============ ACCUEIL ============ -->
+  <section class="ecran on" id="ec-accueil">
+    <div class="bloc">
+      <div class="eyebrow">Ta séance du jour</div>
+      <h2 id="titreRang" style="font-size:24px;margin-bottom:4px">Bienvenue !</h2>
+      <p class="petit" id="sousTitre">Une séance dure 6 minutes. C'est court, et c'est tous les jours que ça marche.</p>
+      <div class="barre" style="margin-top:12px"><i id="barreGlobale" style="width:0%"></i></div>
+      <button class="btn jaune" id="btnSeance" style="margin-top:12px">Commencer la séance</button>
+      <button class="btn fantome" id="btnDecouverte" style="margin-top:8px">Voir pourquoi c'est plus facile qu'on croit</button>
+    </div>
+    <div class="rangee">
+      <button class="btn fantome" data-go="ec-cartes">🃏 Mes cartes</button>
+      <button class="btn fantome" data-go="ec-chrono">⚡ Défi 60 s</button>
+    </div>
+    <button class="btn fantome" data-go="ec-parents" style="margin-top:10px">👨‍👩‍👦 Coin des parents</button>
+  </section>
+
+  <!-- ============ DÉCOUVERTE ============ -->
+  <section class="ecran" id="ec-decouverte">
+    <div class="bloc">
+      <div class="eyebrow">Combien de résultats à retenir ?</div>
+      <div class="compteur" id="compteur">100</div>
+      <div class="grille" id="grille"></div>
+      <div class="etapes" id="etapeTxt">La table de multiplication, ça ressemble à 100 résultats à apprendre. Regarde ce qu'on peut enlever.</div>
+      <button class="btn" id="btnEtape" style="margin-top:10px">Enlever les faciles →</button>
+      <button class="retour" data-go="ec-accueil" style="width:100%">Retour</button>
+    </div>
+  </section>
+
+  <!-- ============ SÉANCE ============ -->
+  <section class="ecran" id="ec-seance">
+    <div class="bloc">
+      <div class="barre"><i id="barreSeance" style="width:0%"></i></div>
+      <div id="zoneQuestion"></div>
+    </div>
+  </section>
+
+  <!-- ============ CARTES ============ -->
+  <section class="ecran" id="ec-cartes">
+    <div class="bloc">
+      <div class="eyebrow">Le club des 10</div>
+      <h2 style="font-size:20px;margin-bottom:8px">Les 10 seuls résultats vraiment durs</h2>
+      <div id="clubCartes"></div>
+    </div>
+    <div class="bloc">
+      <div class="eyebrow">Le mur des 36 cartes</div>
+      <div class="mur" id="mur"></div>
+      <div class="legende">
+        <span><i style="background:#FDE2E9"></i>à revoir</span>
+        <span><i style="background:#FDEFC7"></i>ça vient</span>
+        <span><i style="background:#E4F0D9"></i>presque</span>
+        <span><i style="background:#CFF0E1"></i>solide</span>
+        <span><i style="background:#5FD6A8"></i>maîtrisée</span>
+      </div>
+      <div id="detailCarte"></div>
+      <button class="retour" data-go="ec-accueil" style="width:100%">Retour</button>
+    </div>
+  </section>
+
+  <!-- ============ CHRONO ============ -->
+  <section class="ecran" id="ec-chrono">
+    <div class="bloc" id="chronoBloc"></div>
+  </section>
+
+  <!-- ============ PARENTS ============ -->
+  <section class="ecran" id="ec-parents">
+    <div class="bloc">
+      <div class="eyebrow">Comment cet outil est construit</div>
+      <h2 style="font-size:20px;margin-bottom:8px">Le mode d'emploi</h2>
+      <ul class="liste">
+        <li><b>Alléger la charge.</b> Grâce à la commutativité (3×7 = 7×3) et aux tables « à astuce » (×2, ×5, ×10, ×4, ×9), il ne reste que <b>10 résultats</b> à mémoriser vraiment. C'est le message d'entrée de l'appli.</li>
+        <li><b>Rappel actif, pas relecture.</b> On récupère la réponse en mémoire au lieu de réciter la table. C'est le mécanisme qui installe l'automatisation.</li>
+        <li><b>Répétition espacée (boîtes de Leitner).</b> Chaque carte revient au bout de 1, 2, 4, 8 puis 15 séances si elle est réussie ; elle repart au début si elle est ratée.</li>
+        <li><b>Pas de chronomètre au début.</b> La pression temporelle bloque la récupération en mémoire chez les enfants en difficulté. Le défi chrono n'arrive qu'ensuite, et seulement contre son propre score.</li>
+        <li><b>Verbalisation.</b> Dire « sept fois huit égale cinquante-six » à voix haute ancre la trace auditive. Le bouton 🔊 le fait entendre.</li>
+        <li><b>Erreur = information, pas sanction.</b> Pas de croix rouge, pas de score négatif : on montre l'aide, on refait dire le bon résultat, et la carte revient plus tard dans la séance.</li>
+        <li><b>Double codage.</b> Chaque résultat dur a une image mentale, une histoire et une décomposition chiffrée : trois portes d'entrée au lieu d'une.</li>
+      </ul>
+    </div>
+    <div class="bloc">
+      <div class="eyebrow">S'il calcule au lieu de savoir</div>
+      <h2 style="font-size:19px;margin-bottom:8px">Le point le plus important</h2>
+      <p style="font-size:14.5px;line-height:1.55">Un enfant qui trouve 7 × 8 en additionnant 8 + 8 + 8… arrive au bon résultat, mais entraîne la mauvaise route : chaque réussite par comptage renforce le comptage et retarde l'automatisation. L'appli traite donc « juste » et « su » comme deux choses différentes :</p>
+      <ul class="liste">
+        <li><b>Le temps de réponse est le vrai critère.</b> Une carte ne monte d'un cran que si la réponse arrive sous le seuil (réglable : 5, 4, 3 ou 2 s) et sans aide. Bonne réponse trop lente = carte conservée, et elle revient dès la séance suivante.</li>
+        <li><b>Le calcul s'efface de l'écran</b> (mode flash) une fois le seuil dépassé. Sans les deux nombres sous les yeux, additionner devient impossible : soit il le sait, soit il demande. Aucun compte à rebours visible, donc pas de stress de chronomètre.</li>
+        <li><b>L'aide ne montre plus le calcul en priorité</b> : elle donne le résultat, son image mentale et sa prononciation. La décomposition reste disponible, mais repliée — c'est un dépannage, pas la méthode.</li>
+        <li><b>Jamais deux calculs partageant un facteur à la suite</b>, et jamais une table dans l'ordre : cela empêche le « précédent + 7 ».</li>
+        <li><b>À la maison</b> : demander la réponse à voix haute avant la saisie, et si vous voyez les doigts ou les lèvres compter, arrêter et dire « celle-là on ne la sait pas encore, on la remet dans le paquet ». Sans reproche : c'est une information, pas une faute.</li>
+      </ul>
+      <div class="eyebrow" style="margin-top:14px">Cartes encore obtenues par calcul</div>
+      <div id="diagCalc"></div>
+      <p class="petit" style="margin-top:8px">Temps moyen et nombre de fois où le résultat a été fabriqué. Ce sont les cartes à retravailler par l'image mentale plutôt que par la répétition.</p>
+    </div>
+    <div class="bloc">
+      <div class="eyebrow">Ce qui aide vraiment à la maison</div>
+      <ul class="liste">
+        <li><b>2 × 6 minutes par jour</b>, 5 jours sur 7, valent mieux qu'une heure le dimanche. Arrêter avant la fatigue.</li>
+        <li>Rester à côté les premières séances, sans corriger à sa place. Laisser 5 à 10 secondes de silence avant d'aider.</li>
+        <li>Imprimer ou recopier les 10 cartes dures et les afficher (frigo, porte des toilettes). Le passage devant compte comme une révision.</li>
+        <li>Utiliser les moments réels : parts de gâteau, boîtes d'œufs, points aux cartes, distance en vélo.</li>
+        <li>Bannir « à ton âge tu devrais savoir ». Nommer les progrès concrets : « tu as gagné 3 cartes cette semaine ».</li>
+      </ul>
+      <p class="petit" style="margin-top:10px">Si les difficultés persistent au-delà de quelques mois de travail régulier, ou s'il y a aussi du mal à dénombrer, à lire ou écrire les grands nombres, à se repérer dans le temps : en parler au médecin scolaire ou au médecin traitant, qui peut orienter vers un bilan orthophonique logico-mathématique. Cet outil est un soutien à l'entraînement, pas un diagnostic.</p>
+      <button class="retour" data-go="ec-accueil" style="width:100%">Retour</button>
+    </div>
+    <div class="bloc">
+      <div class="eyebrow">Sauvegarde et transfert</div>
+      <p class="petit">La progression est enregistrée sur ce téléphone. Ce code court permet de la recopier sur un autre appareil, ou de la retrouver après une réinstallation.</p>
+      <div id="etatStockage"></div>
+      <div class="reponse" id="codeProg" style="width:100%;font-size:15px;height:auto;line-height:1.5;padding:8px;word-break:break-all;border-bottom-width:3px">—</div>
+      <div class="rangee" style="margin-top:8px">
+        <button class="btn fantome" id="btnCopier">Copier le code</button>
+        <button class="btn fantome" id="btnColler">Coller un code</button>
+      </div>
+    </div>
+    <div class="bloc">
+      <div class="eyebrow">Réglages</div>
+      <label class="toggle"><input type="checkbox" id="optSon" checked> Sons et voix</label>
+      <label class="toggle"><input type="checkbox" id="optFlash" checked> Mode flash : le calcul s'efface après le seuil</label>
+      <label class="petit" style="display:block;margin-top:10px">Fenêtre de réponse « éclair »
+        <select class="reglage" id="optSeuil">
+          <option value="5">5 secondes — en douceur (début)</option>
+          <option value="4">4 secondes — recommandé</option>
+          <option value="3">3 secondes — normal</option>
+          <option value="2">2 secondes — automatisé</option>
+        </select>
+      </label>
+      <button class="btn fantome" id="btnReset" style="margin-top:12px">Tout remettre à zéro</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   DATA — the 36 facts (a<=b, 2..9), grouped by learning stage
+   ========================================================= */
+const ASTUCE_CAT = {
+  double: "La table des doubles.",
+  cinq:   "La table de 5 : la moitié de la table de 10.",
+  quatre: "La table de 4 : on double, puis on double encore.",
+  neuf:   "La table de 9 : ×10 puis on enlève une fois le nombre.",
+  club:   "Le club des 10 : ceux-là, on les apprend par cœur."
+};
+
+const CLUB = {
+  "3x3": {em:"🎲", txt:"Trois rangées de trois billes : neuf billes."},
+  "3x6": {em:"🚚", txt:"3 camions à 6 roues → 18 roues."},
+  "3x7": {em:"📅", txt:"3 semaines de 7 jours → 21 jours."},
+  "3x8": {em:"⏰", txt:"Les « 3×8 » : trois équipes de 8 heures couvrent les 24 heures d'une journée."},
+  "6x6": {em:"🕯️", txt:"Voir 36 chandelles : 6 rangées de 6 bougies."},
+  "6x7": {em:"🎂", txt:"6 × 7 = 42… et 4 + 2 = 6, le chiffre du départ !"},
+  "6x8": {em:"🔊", txt:"Six fois hu-IT = quarante-hu-IT. Ça finit pareil, écoute bien."},
+  "7x7": {em:"🗓️", txt:"49, c'est 50 moins 1. Sept semaines : presque 50 jours."},
+  "7x8": {em:"✨", txt:"5, 6, 7, 8 ! Les chiffres se suivent : 56 = 7 × 8."},
+  "8x8": {em:"♟️", txt:"L'échiquier : 8 lignes de 8 cases → 64 cases."}
+};
+const BONUS = {
+  "4x7":"4 semaines de 7 jours = 28 jours, comme le mois de février.",
+  "4x8":"32, comme les 32 dents d'un adulte. 🦷",
+  "3x4":"4 saisons de 3 mois = 12 mois. 🍂",
+  "4x6":"24 heures dans une journée : 4 × 6.",
+  "9x9":"81 : le plus grand des résultats. Le boss ! 👑",
+  "5x5":"25, comme une pièce de 25 centimes… ou un quart de 100."
+};
+
+const ORDRE = [
+  ["double",[[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,9]]],
+  ["cinq",  [[5,3],[5,4],[5,5],[5,6],[5,7],[5,8],[5,9]]],
+  ["quatre",[[4,3],[4,4],[4,6],[4,7],[4,8],[4,9]]],
+  ["neuf",  [[9,3],[9,6],[9,7],[9,8],[9,9]]],
+  ["club",  [[3,3],[3,6],[3,7],[6,6],[3,8],[7,7],[8,8],[6,8],[6,7],[7,8]]]
+];
+const FAITS = [];
+ORDRE.forEach(([cat, liste]) => liste.forEach(([x,y]) => {
+  const a = Math.min(x,y), b = Math.max(x,y);
+  FAITS.push({a, b, cat, cle:a+"x"+b, rep:a*b, ordre:FAITS.length});
+}));
+const parCle = Object.fromEntries(FAITS.map(f=>[f.cle,f]));
+
+/* =========================================================
+   STATE + persistence
+   ========================================================= */
+const VIDE = () => ({seance:1, faits:{}, record:0, son:true, decouverteVue:false, flash:true, seuil:4});
+let S = VIDE();
+let memoire = null;
+
+let stockageOK = true;
+async function charger(){
+  try{
+    const v = localStorage.getItem("club10");
+    if(v) S = Object.assign(VIDE(), JSON.parse(v));
+  }catch(e){ stockageOK = false; if(memoire) S = memoire; }
+}
+async function sauver(){
+  memoire = S;
+  try{ localStorage.setItem("club10", JSON.stringify(S)); }
+  catch(e){ stockageOK = false; }
+}
+const fs = f => (S.faits[f.cle] ||= {boite:0, du:0, vus:0, ok:0, eclair:0, calc:0, tmoy:0});
+const introduits = () => FAITS.filter(f => S.faits[f.cle]);
+const maitrisees = () => introduits().filter(f => S.faits[f.cle].boite >= 5).length;
+const INTERVALLE = [0,1,2,4,8,15];
+
+/* =========================================================
+   Helpers pédagogiques
+   ========================================================= */
+function decomposition(f){
+  const opts = [[f.a,f.b],[f.b,f.a]].map(([m,n]) => ({m, n, reste:n-5, cout:n>5?n-5:99}));
+  opts.sort((x,y)=>x.cout-y.cout);
+  const o = opts[0];
+  if(o.cout === 99){
+    return `${f.a} × ${f.b} = ` + Array(f.b).fill(f.a).join(" + ") + ` = ${f.rep}`;
+  }
+  return `${o.m} × ${o.n} = (${o.m} × 5) + (${o.m} × ${o.reste}) = ${o.m*5} + ${o.m*o.reste} = ${f.rep}`;
+}
+function astuce(f){
+  const {a,b,rep} = f;
+  if(f.cat === "double") return `Le double de ${b} : ${b} + ${b} = ${rep}.`;
+  if(f.cat === "cinq"){ const g = a===5?b:a; return `${g} × 10 = ${g*10}, et la moitié de ${g*10} c'est ${rep}.`; }
+  if(f.cat === "quatre"){ const g = a===4?b:a; return `On double deux fois : ${g} → ${g*2} → ${rep}.`; }
+  if(f.cat === "neuf"){ const g = a===9?b:a; return `${g} × 10 = ${g*10}, moins ${g} → ${rep}. Et regarde : ${Math.floor(rep/10)} + ${rep%10} = 9, toujours !`; }
+  return (CLUB[f.cle]||{}).txt || "";
+}
+function pointsHTML(f){
+  let h = `<div class="points" style="grid-template-columns:repeat(${f.b},1fr)">`;
+  for(let i=0;i<f.a;i++) for(let j=0;j<f.b;j++) h += `<div class="pt${j<5?"":" b"}"></div>`;
+  return h + "</div>";
+}
+function aideHTML(f){
+  const bonus = CLUB[f.cle] ? `<div class="astuce">${CLUB[f.cle].em} ${CLUB[f.cle].txt}</div>`
+              : BONUS[f.cle] ? `<div class="astuce">💡 ${BONUS[f.cle]}</div>` : "";
+  return `<div class="aide">
+    <h3>${f.a} × ${f.b} = ${f.rep}</h3>
+    <div>${astuce(f)}</div>
+    ${pointsHTML(f)}
+    <div class="calc">${decomposition(f)}</div>
+    ${bonus}
+    <button class="btn fantome" style="margin-top:10px" onclick="dire('${f.a} fois ${f.b} égale ${f.rep}')">🔊 Écouter et répéter</button>
+  </div>`;
+}
+
+/* Aide "voie mémoire" : le résultat, son image, sa voix — mais PAS le calcul.
+   Montrer la décomposition pendant un quiz entraîne justement la stratégie
+   de comptage qu'on cherche à remplacer. Le calcul reste accessible, replié. */
+function aideMemoire(f){
+  const img = CLUB[f.cle] ? CLUB[f.cle].em + " " + CLUB[f.cle].txt : (BONUS[f.cle] || astuce(f));
+  return `<div class="aide">
+    <h3>${f.a} × ${f.b} = ${f.rep}</h3>
+    <div class="astuce">${img}</div>
+    <button class="btn fantome" style="margin-top:10px" onclick="dire('${f.a} fois ${f.b} égale ${f.rep}')">🔊 Écouter, puis le dire trois fois à voix haute</button>
+    <details style="margin-top:10px"><summary class="petit" style="cursor:pointer">Voir le calcul (seulement si l'image ne suffit pas)</summary>
+      <div class="calc" style="margin-top:6px">${decomposition(f)}</div></details>
+  </div>`;
+}
+
+/* =========================================================
+   Son / voix
+   ========================================================= */
+let ctx = null;
+function bip(freq, dur){
+  if(!S.son) return;
+  try{
+    ctx = ctx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(.12, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+dur);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+dur);
+  }catch(e){}
+}
+function dire(t){
+  if(!S.son) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "fr-FR"; u.rate = .85;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+window.dire = dire;
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+function go(id){
+  document.querySelectorAll(".ecran").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo({top:0, behavior:"instant"});
+  if(id === "ec-cartes") rendreCartes();
+  if(id === "ec-chrono") rendreChronoAccueil();
+  if(id === "ec-accueil") rendreAccueil();
+  if(id === "ec-parents") rendreDiag();
+  if(id === "ec-parents" && typeof rendreSauvegarde === "function") rendreSauvegarde();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if(b) go(b.dataset.go);
+});
+
+/* =========================================================
+   ACCUEIL
+   ========================================================= */
+const RANGS = [
+  [0,"Apprenti explorateur","Objectif : découvrir les 10 cartes dures."],
+  [6,"Chasseur de cartes","6 cartes solides. Le mur commence à verdir."],
+  [14,"Calculateur","Plus d'un tiers du mur est à toi."],
+  [24,"Champion des tables","Il reste une poignée de cartes rebelles."],
+  [33,"Maître du Club des 10","Tu les as toutes. Maintenant on entretient."]
+];
+function rendreAccueil(){
+  const m = maitrisees();
+  const rang = RANGS.filter(r => m >= r[0]).pop();
+  document.getElementById("titreRang").textContent = rang[1];
+  document.getElementById("sousTitre").textContent = S.decouverteVue
+    ? rang[2] + " Séance n°" + S.seance + " — environ 6 minutes."
+    : "Une séance dure 6 minutes. C'est court, et c'est tous les jours que ça marche.";
+  document.getElementById("barreGlobale").style.width = Math.round(m/36*100) + "%";
+  const j = document.getElementById("jauge");
+  j.hidden = false;
+  document.getElementById("jaugeTxt").textContent = m + "/36";
+  document.getElementById("btnSeance").textContent = S.decouverteVue ? "Commencer la séance n°" + S.seance : "Commencer la séance";
+}
+
+/* =========================================================
+   DÉCOUVERTE — the shrinking grid
+   ========================================================= */
+const ETAPES = [
+  {n:100, txt:"La table de multiplication, ça ressemble à 100 résultats à apprendre. Regarde ce qu'on peut enlever.", btn:"Enlever les ×1 et les ×10 →"},
+  {n:64,  txt:"Multiplier par 1, ça ne change rien. Multiplier par 10, on ajoute un zéro. 36 résultats viennent de disparaître.", btn:"Enlever les doublons →"},
+  {n:36,  txt:"3 × 7 et 7 × 3 donnent le même résultat. Tu n'apprends chaque calcul qu'une seule fois : il en reste 36.", btn:"Enlever la table de 2 →"},
+  {n:28,  txt:"La table de 2, c'est juste les doubles. Tu sais déjà que 2 × 8 = 16.", btn:"Enlever la table de 5 →"},
+  {n:21,  txt:"La table de 5, c'est la moitié de la table de 10. 5 × 8 → 80, moitié : 40.", btn:"Enlever la table de 4 →"},
+  {n:15,  txt:"La table de 4 : on double, puis on double encore. 4 × 7 → 7, 14, 28.", btn:"Enlever la table de 9 →"},
+  {n:10,  txt:"La table de 9 : ×10 puis on enlève le nombre. 9 × 7 → 70 − 7 = 63. Et il ne reste plus que…", btn:"Voir les 10 →"},
+  {n:10,  txt:"Dix. Il ne te reste que 10 résultats à apprendre vraiment par cœur. Dix cartes à collectionner. Tu peux le faire.", btn:"C'est parti pour la séance 🚀"}
+];
+let etapeIdx = 0;
+function grilleCases(){
+  const g = document.getElementById("grille");
+  g.innerHTML = "";
+  for(let a=1;a<=10;a++) for(let b=1;b<=10;b++){
+    const d = document.createElement("div");
+    d.className = "case";
+    d.dataset.a = a; d.dataset.b = b;
+    d.textContent = a*b;
+    g.appendChild(d);
+  }
+}
+function appliquerEtape(i){
+  const cases = [...document.querySelectorAll("#grille .case")];
+  cases.forEach(c => { c.className = "case"; });
+  const a_ = c => +c.dataset.a, b_ = c => +c.dataset.b;
+  cases.forEach(c => {
+    const a = a_(c), b = b_(c), lo = Math.min(a,b), hi = Math.max(a,b), cle = lo+"x"+hi;
+    let off = false;
+    if(i >= 1 && (a===1||b===1||a===10||b===10)) off = true;
+    if(i >= 2 && a > b) off = true;
+    if(i >= 3 && (lo===2)) off = true;
+    if(i >= 4 && (lo===5||hi===5)) off = true;
+    if(i >= 5 && (lo===4||hi===4)) off = true;
+    if(i >= 6 && (lo===9||hi===9)) off = true;
+    if(off) c.classList.add("off");
+    else if(i >= 6 && CLUB[cle]) c.classList.add("club");
+  });
+  const e = ETAPES[i];
+  const cpt = document.getElementById("compteur");
+  cpt.textContent = e.n; cpt.classList.remove("flash"); void cpt.offsetWidth; cpt.classList.add("flash");
+  document.getElementById("etapeTxt").innerHTML = e.txt;
+  document.getElementById("btnEtape").textContent = e.btn;
+  bip(320 + i*70, .12);
+}
+document.getElementById("btnDecouverte").onclick = () => {
+  etapeIdx = 0; grilleCases(); appliquerEtape(0); go("ec-decouverte");
+};
+document.getElementById("btnEtape").onclick = () => {
+  if(etapeIdx >= ETAPES.length-1){ S.decouverteVue = true; sauver(); lancerSeance(); return; }
+  etapeIdx++; appliquerEtape(etapeIdx);
+};
+
+/* =========================================================
+   SÉANCE — Leitner queue
+   ========================================================= */
+let file = [], idx = 0, saisie = "", courant = null, aideOuverte = false, statsSeance = null;
+let flashTimer = null, t0 = 0;
+
+function construireFile(){
+  const dus = introduits().filter(f => S.faits[f.cle].du <= S.seance)
+                          .sort((x,y) => S.faits[x.cle].boite - S.faits[y.cle].boite);
+  const revisions = dus.slice(0,12).map(f => ({f, type:"quiz"}));
+  const fragiles  = dus.filter(f => S.faits[f.cle].boite <= 1).slice(0,3).map(f => ({f, type:"quiz"}));
+  const nouveaux  = FAITS.filter(f => !S.faits[f.cle]).slice(0, Math.max(0, 3 - fragiles.length));
+
+  /* Chaque nouvelle carte : découverte puis rappel immédiat, en tête de séance. */
+  const tete = [];
+  nouveaux.forEach(f => tete.push({f, type:"decouvre"}, {f, type:"quiz"}));
+
+  const melange = revisions.concat(fragiles, nouveaux.map(f => ({f, type:"quiz"})));
+  for(let i=melange.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [melange[i],melange[j]] = [melange[j],melange[i]];
+  }
+  /* Jamais deux calculs qui partagent un facteur côte à côte : sinon l'enfant
+     part du résultat précédent et ajoute, au lieu d'aller chercher en mémoire. */
+  const partage = (x,y) => x.a===y.a || x.a===y.b || x.b===y.a || x.b===y.b;
+  for(let i=1;i<melange.length;i++){
+    if(!partage(melange[i-1].f, melange[i].f)) continue;
+    const j = melange.findIndex((e,k) => k>i && !partage(melange[i-1].f, e.f));
+    if(j>-1) [melange[i],melange[j]] = [melange[j],melange[i]];
+  }
+  return tete.concat(melange).slice(0,20);
+}
+function lancerSeance(){
+  file = construireFile(); idx = 0;
+  statsSeance = {ok:0, total:0, gagnees:[], eclair:0, calc:0};
+  go("ec-seance"); etapeSuivante();
+}
+document.getElementById("btnSeance").onclick = () => {
+  if(!S.decouverteVue){ etapeIdx = 0; grilleCases(); appliquerEtape(0); go("ec-decouverte"); }
+  else lancerSeance();
+};
+
+function etapeSuivante(){
+  saisie = ""; aideOuverte = false;
+  document.getElementById("barreSeance").style.width = Math.round(idx/Math.max(file.length,1)*100) + "%";
+  if(idx >= file.length){ finSeance(); return; }
+  courant = file[idx];
+  courant.type === "decouvre" ? rendreDecouverteFait() : rendreQuestion();
+}
+function rendreDecouverteFait(){
+  const f = courant.f;
+  fs(f);
+  document.getElementById("zoneQuestion").innerHTML = `
+    <div class="eyebrow">Nouvelle carte — ${ASTUCE_CAT[f.cat]}</div>
+    <div class="question">${f.a} × ${f.b} = ${f.rep}</div>
+    ${aideHTML(f)}
+    <button class="btn menthe" id="btnSuite" style="margin-top:12px">J'ai compris, à moi →</button>`;
+  dire(`${f.a} fois ${f.b} égale ${f.rep}`);
+  document.getElementById("btnSuite").onclick = () => { idx++; etapeSuivante(); };
+}
+function rendreQuestion(){
+  const f = courant.f, st = fs(f);
+  /* Le calcul disparaît à la fin de la fenêtre "éclair" : sans les deux nombres
+     sous les yeux, additionner devient impossible. On sait ou on demande. */
+  const flash = S.flash && st.boite >= 1;
+  document.getElementById("zoneQuestion").innerHTML = `
+    <div class="eyebrow">Question ${idx+1} sur ${file.length} — réponds sans calculer</div>
+    <div class="question" id="q">${f.a} × ${f.b}</div>
+    <div class="reponse" id="champ">&nbsp;</div>
+    ${flash ? `<button class="oeil" id="btnOeil">👁 revoir le calcul une seconde</button>` : ""}
+    <div class="pave">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}
+      <button class="eff" data-eff="1">←</button>
+      <button data-n="0">0</button>
+      <button class="ok" data-val="1">OK</button>
+    </div>
+    <button class="btn fantome" id="btnAide" style="margin-top:10px">🤔 Je ne la sais pas → montre-moi</button>
+    <div id="zoneAide"></div>`;
+  t0 = performance.now();
+  clearTimeout(flashTimer);
+  if(flash) flashTimer = setTimeout(() => {
+    const q = document.getElementById("q");
+    if(q) q.classList.add("cache");
+  }, S.seuil*1000);
+  document.querySelectorAll(".pave button").forEach(b => b.onclick = () => {
+    if(b.dataset.eff) saisie = saisie.slice(0,-1);
+    else if(b.dataset.val) return valider();
+    else if(saisie.length < 3) saisie += b.dataset.n;
+    document.getElementById("champ").innerHTML = saisie || "&nbsp;";
+  });
+  if(flash) document.getElementById("btnOeil").onclick = () => {
+    const q = document.getElementById("q");
+    q.classList.remove("cache");
+    setTimeout(() => q.classList.add("cache"), 1200);
+  };
+  document.getElementById("btnAide").onclick = () => {
+    aideOuverte = true;
+    clearTimeout(flashTimer);
+    const q = document.getElementById("q");
+    if(q) q.classList.remove("cache");
+    document.getElementById("zoneAide").innerHTML = aideMemoire(f);
+    document.getElementById("btnAide").remove();
+  };
+}
+function valider(){
+  if(!saisie) return;
+  clearTimeout(flashTimer);
+  const f = courant.f, st = fs(f), champ = document.getElementById("champ");
+  const dt = (performance.now() - t0)/1000;
+  /* Une carte ne progresse que si la réponse a été RÉCUPÉRÉE, pas fabriquée :
+     bonne réponse + sous le seuil + sans aide. Sinon elle reste dans le paquet. */
+  const eclair = dt <= S.seuil && !aideOuverte;
+  st.vus++;
+  if(+saisie === f.rep){
+    champ.classList.add("juste");
+    st.ok++;
+    st.tmoy = st.tmoy ? Math.round((st.tmoy*.6 + dt*.4)*10)/10 : Math.round(dt*10)/10;
+    if(eclair){
+      st.eclair = (st.eclair||0) + 1;
+      const avant = st.boite;
+      st.boite = Math.min(5, st.boite+1);
+      st.du = S.seance + INTERVALLE[st.boite];
+      if(st.boite === 5 && avant < 5) statsSeance.gagnees.push(f);
+      statsSeance.eclair++;
+      bip(660,.1); setTimeout(()=>bip(880,.14),90);
+      document.getElementById("zoneQuestion").insertAdjacentHTML("beforeend",
+        `<div class="astuce" style="text-align:center;margin-top:14px">⚡ Réponse éclair ! ${f.a} × ${f.b} = ${f.rep} — celle-là, tu la SAIS.</div>`);
+    } else {
+      st.calc = (st.calc||0) + 1;
+      st.boite = Math.min(st.boite, 3);
+      st.du = S.seance + 1;
+      statsSeance.calc++;
+      bip(520,.13);
+      document.getElementById("zoneQuestion").insertAdjacentHTML("beforeend",
+        `<div class="astuce" style="text-align:center;margin-top:14px;background:#FDEFC7">✅ Bon résultat — mais tu l'as calculé (${dt.toFixed(1)} s)${aideOuverte?" avec l'aide":""}.<br>${f.a} × ${f.b} = ${f.rep}. On la garde : le but, c'est qu'elle sorte toute seule.</div>`);
+      if(file.length < 24) file.splice(Math.min(idx+4, file.length), 0, {f, type:"quiz"});
+    }
+    statsSeance.ok++; statsSeance.total++;
+    sauver();
+    setTimeout(()=>{ idx++; etapeSuivante(); }, eclair ? 850 : 1900);
+  } else {
+    champ.classList.add("presque");
+    bip(240,.18);
+    st.boite = Math.max(0, st.boite-1); st.du = S.seance;
+    statsSeance.total++;
+    document.getElementById("zoneQuestion").innerHTML = `
+      <div class="eyebrow">Presque — regarde bien</div>
+      <div class="question">${f.a} × ${f.b} = ${f.rep}</div>
+      ${aideMemoire(f)}
+      <p class="petit" style="text-align:center;margin-top:10px">Dis-le à voix haute, puis retape le résultat.</p>
+      <div class="reponse" id="champ2">&nbsp;</div>
+      <div class="pave">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}
+        <button class="eff" data-eff="1">←</button>
+        <button data-n="0">0</button>
+        <button class="ok" data-val="1">OK</button>
+      </div>`;
+    let s2 = "";
+    document.querySelectorAll(".pave button").forEach(b => b.onclick = () => {
+      if(b.dataset.eff) s2 = s2.slice(0,-1);
+      else if(b.dataset.val){
+        if(+s2 === f.rep){
+          bip(560,.12);
+          file.splice(Math.min(idx+3, file.length), 0, {f, type:"quiz"});
+          idx++; sauver(); etapeSuivante();
+        } else { s2 = ""; document.getElementById("champ2").innerHTML = "&nbsp;"; }
+        return;
+      }
+      else if(s2.length < 3) s2 += b.dataset.n;
+      document.getElementById("champ2").innerHTML = s2 || "&nbsp;";
+    });
+    dire(`${f.a} fois ${f.b} égale ${f.rep}`);
+  }
+}
+function finSeance(){
+  S.seance++;
+  sauver();
+  const g = statsSeance.gagnees;
+  document.getElementById("barreSeance").style.width = "100%";
+  document.getElementById("zoneQuestion").innerHTML = `
+    <div class="eyebrow">Séance terminée</div>
+    <h2 style="font-size:26px;margin:6px 0 6px">${statsSeance.eclair} réponses éclair ⚡</h2>
+    <p style="font-size:14px;margin:0 0 12px">
+      <span class="pastille e">⚡ ${statsSeance.eclair} sues par cœur</span>
+      <span class="pastille c">🕐 ${statsSeance.calc} calculées</span>
+    </p>
+    ${g.length ? `<div class="trophee"><div class="em">🃏</div><div><b>${g.length} nouvelle${g.length>1?"s":""} carte${g.length>1?"s":""} maîtrisée${g.length>1?"s":""} :</b><br>${g.map(f=>f.a+" × "+f.b).join(", ")}</div></div>` : ""}
+    <p class="petit">Tu as ${maitrisees()} cartes solides sur 36. Une carte ne monte d'un cran que si la réponse arrive en moins de ${S.seuil} secondes : calculer juste, c'est bien, mais savoir tout de suite, c'est le but. Reviens demain — c'est en revenant souvent, pas en restant longtemps, que ça rentre.</p>
+    <button class="btn menthe" data-go="ec-cartes" style="margin-top:12px">Voir mon mur de cartes</button>
+    <button class="btn fantome" data-go="ec-accueil" style="margin-top:8px">Terminer</button>`;
+  bip(523,.12); setTimeout(()=>bip(659,.12),130); setTimeout(()=>bip(784,.22),260);
+}
+
+/* =========================================================
+   CARTES
+   ========================================================= */
+function rendreCartes(){
+  document.getElementById("clubCartes").innerHTML = Object.keys(CLUB).map(cle => {
+    const f = parCle[cle], st = S.faits[cle];
+    const niv = st ? st.boite : 0;
+    return `<div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--seyes)">
+      <div style="font-size:26px">${CLUB[cle].em}</div>
+      <div style="flex:1">
+        <div style="font-family:var(--f-display);font-size:17px">${f.a} × ${f.b} = ${f.rep}</div>
+        <div class="petit" style="font-size:12.5px">${CLUB[cle].txt}</div>
+      </div>
+      <div style="font-size:12px;color:var(--encre-doux);white-space:nowrap">${"★".repeat(niv)}${"☆".repeat(5-niv)}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("mur").innerHTML = FAITS.map(f => {
+    const st = S.faits[f.cle];
+    return `<button class="mini ${st?"n"+st.boite:""}" data-cle="${f.cle}">
+      ${f.a}×${f.b}<small>${st?f.rep:"?"}</small></button>`;
+  }).join("");
+  document.querySelectorAll("#mur .mini").forEach(b => b.onclick = () => {
+    document.getElementById("detailCarte").innerHTML = aideHTML(parCle[b.dataset.cle]);
+  });
+}
+
+/* =========================================================
+   CHRONO
+   ========================================================= */
+let chronoTimer = null;
+function rendreChronoAccueil(){
+  clearInterval(chronoTimer);
+  const dispo = introduits().length;
+  const bloc = document.getElementById("chronoBloc");
+  if(dispo < 8){
+    bloc.innerHTML = `<div class="eyebrow">Défi 60 secondes</div>
+      <p style="font-size:15px;line-height:1.5">Le défi s'ouvre quand tu auras découvert 8 cartes. Il t'en manque ${8-dispo}.</p>
+      <button class="btn fantome" data-go="ec-accueil" style="margin-top:10px">Retour</button>`;
+    return;
+  }
+  bloc.innerHTML = `<div class="eyebrow">Défi 60 secondes</div>
+    <h2 style="font-size:21px;margin-bottom:6px">Contre toi-même, personne d'autre</h2>
+    <p class="petit">Uniquement des cartes que tu as déjà rencontrées. Ton record : <b>${S.record}</b>.</p>
+    <button class="btn jaune" id="goChrono" style="margin-top:12px">Départ !</button>
+    <button class="btn fantome" data-go="ec-accueil" style="margin-top:8px">Retour</button>`;
+  document.getElementById("goChrono").onclick = jouerChrono;
+}
+function jouerChrono(){
+  const pool = introduits();
+  let reste = 60, score = 0, s = "", f = pool[Math.floor(Math.random()*pool.length)];
+  const bloc = document.getElementById("chronoBloc");
+  const dessine = () => {
+    bloc.innerHTML = `<div class="chrono-num">⏱ ${reste}s &nbsp;·&nbsp; ⭐ ${score}</div>
+      <div class="question">${f.a} × ${f.b}</div>
+      <div class="reponse" id="champ3">${s||"&nbsp;"}</div>
+      <div class="pave">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join("")}
+        <button class="eff" data-eff="1">←</button>
+        <button data-n="0">0</button>
+        <button class="ok" data-val="1">OK</button>
+      </div>`;
+    document.querySelectorAll(".pave button").forEach(b => b.onclick = () => {
+      if(b.dataset.eff) s = s.slice(0,-1);
+      else if(b.dataset.val){
+        if(+s === f.rep){ score++; bip(760,.08); }
+        else bip(240,.12);
+        s = ""; f = pool[Math.floor(Math.random()*pool.length)];
+      }
+      else if(s.length < 3) s += b.dataset.n;
+      dessine();
+    });
+  };
+  dessine();
+  clearInterval(chronoTimer);
+  chronoTimer = setInterval(() => {
+    reste--;
+    if(reste <= 0){
+      clearInterval(chronoTimer);
+      const record = score > S.record;
+      if(record){ S.record = score; sauver(); }
+      bloc.innerHTML = `<div class="eyebrow">Fin du défi</div>
+        <h2 style="font-size:26px;margin:6px 0">${score} bonnes réponses</h2>
+        <p class="petit">${record ? "Nouveau record personnel ! 🏆" : "Ton record reste " + S.record + ". La prochaine fois, tu le prends."}</p>
+        <button class="btn jaune" id="rejouer" style="margin-top:12px">Rejouer</button>
+        <button class="btn fantome" data-go="ec-accueil" style="margin-top:8px">Retour</button>`;
+      document.getElementById("rejouer").onclick = jouerChrono;
+      return;
+    }
+    const n = document.querySelector(".chrono-num");
+    if(n) n.textContent = `⏱ ${reste}s  ·  ⭐ ${score}`;
+  }, 1000);
+}
+
+/* =========================================================
+   Réglages
+   ========================================================= */
+document.getElementById("optSon").onchange = e => { S.son = e.target.checked; sauver(); };
+document.getElementById("optFlash").onchange = e => { S.flash = e.target.checked; sauver(); };
+document.getElementById("optSeuil").onchange = e => { S.seuil = +e.target.value; sauver(); };
+
+/* Cartes justes mais fabriquées : la liste à retravailler en priorité. */
+function rendreDiag(){
+  const cible = document.getElementById("diagCalc");
+  if(!cible) return;
+  const liste = introduits()
+    .filter(f => (S.faits[f.cle].calc||0) > 0 && S.faits[f.cle].boite < 5)
+    .sort((x,y) => (S.faits[y.cle].calc||0) - (S.faits[x.cle].calc||0))
+    .slice(0,12);
+  if(!liste.length){
+    cible.innerHTML = `<p class="petit">Rien à signaler : aucune carte n'a été obtenue par calcul pour le moment.</p>`;
+    return;
+  }
+  cible.innerHTML = `<div class="mur" style="grid-template-columns:repeat(4,1fr)">` + liste.map(f => {
+    const st = S.faits[f.cle];
+    return `<div class="mini n${st.boite}">${f.a}×${f.b}<small>${st.tmoy? st.tmoy+" s" : "—"} · ${st.calc}×</small></div>`;
+  }).join("") + `</div>`;
+}
+document.getElementById("btnReset").onclick = () => {
+  if(confirm("Effacer toute la progression et repartir de zéro ?")){
+    S = VIDE(); sauver(); go("ec-accueil");
+  }
+};
+document.addEventListener("keydown", e => {
+  const champ = document.getElementById("champ") || document.getElementById("champ2") || document.getElementById("champ3");
+  if(!champ) return;
+  if(/^[0-9]$/.test(e.key)){
+    const b = document.querySelector(`.pave button[data-n="${e.key}"]`); if(b) b.click();
+  } else if(e.key === "Enter"){
+    const b = document.querySelector('.pave button[data-val="1"]'); if(b) b.click();
+  } else if(e.key === "Backspace"){
+    const b = document.querySelector('.pave button[data-eff="1"]'); if(b) b.click();
+  }
+});
+
+/* =========================================================
+   Progress code — "C10-<seance>-<record>-<36 chars>"
+   One char per fact, in FAITS order: '-' = not seen yet, 0..5 = Leitner box
+   ========================================================= */
+function codeExport(){
+  const cases = FAITS.map(f => S.faits[f.cle] ? String(S.faits[f.cle].boite) : "-").join("");
+  return `C10-${S.seance}-${S.record}-${cases}`;
+}
+function codeImport(txt){
+  const m = /^C10-(\d+)-(\d+)-([-0-5]{36})$/.exec((txt||"").trim().toUpperCase().replace(/\s/g,""));
+  if(!m) return false;
+  S = VIDE();
+  S.seance = +m[1]; S.record = +m[2]; S.decouverteVue = true;
+  m[3].split("").forEach((c,i) => {
+    if(c === "-") return;
+    const f = FAITS[i], b = +c;
+    S.faits[f.cle] = {boite:b, du:S.seance + INTERVALLE[b], vus:0, ok:0};
+  });
+  sauver();
+  return true;
+}
+function rendreSauvegarde(){
+  document.getElementById("codeProg").textContent = codeExport();
+  document.getElementById("etatStockage").innerHTML = stockageOK ? "" :
+    `<div class="astuce" style="background:#FDECF2">⚠️ Ce navigateur n'enregistre rien ici (mode privé ou fichier local bloqué). Note le code ci-dessous à la fin de chaque séance, ou ouvre l'appli depuis une adresse https.</div>`;
+}
+document.getElementById("btnCopier").onclick = async () => {
+  const t = codeExport();
+  try{ await navigator.clipboard.writeText(t); alert("Code copié :\n" + t); }
+  catch(e){ prompt("Copie ce code à la main :", t); }
+};
+document.getElementById("btnColler").onclick = () => {
+  const t = prompt("Colle le code de progression :", "");
+  if(t === null) return;
+  if(codeImport(t)){ rendreSauvegarde(); rendreAccueil(); alert("Progression restaurée ✅"); }
+  else alert("Ce code n'est pas valide. Il ressemble à : C10-7-14-5432------------------------------------");
+};
+
+/* =========================================================
+   Boot
+   ========================================================= */
+(async () => {
+  await charger();
+  document.getElementById("optSon").checked = S.son;
+  document.getElementById("optFlash").checked = S.flash !== false;
+  document.getElementById("optSeuil").value = String(S.seuil || 4);
+  rendreAccueil();
+  rendreSauvegarde();
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
